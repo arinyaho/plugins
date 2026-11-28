@@ -2,6 +2,8 @@
 
 TL;DR: Use the installed skill files and the tools advertised in the current session. Apply these translations to every pstack playbook and worker brief. The user's scope, repository instructions and approval settings govern all actions, including commits, pushes, PRs and merges.
 
+For a request for wording, candidates, or a design, return that artifact. Applying a suggested change to the application requires implementation scope. During a rewrite, inventory existing public callers and exports before editing. Preserve their final contracts unless the user requested a migration, and exercise the original call after the change. When the requested end state already exists, verify it directly.
+
 ## Installation and entry points
 
 Run these commands in a shell. Start a new Codex chat and select the pstack poteto-mode skill from the skill picker, or mention `$pstack:poteto-mode` explicitly.
