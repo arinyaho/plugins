@@ -9,7 +9,7 @@ For a request for wording, candidates, or a design, return that artifact. Applyi
 Run these commands in a shell. Start a new Codex chat and select the pstack poteto-mode skill from the skill picker, or mention `$pstack:poteto-mode` explicitly.
 
 ```sh
-codex plugin marketplace add arinyaho/plugins --ref codex/pstack-support
+codex plugin marketplace add arinyaho/plugins --ref main
 codex plugin add pstack@arinyaho-pstack
 ```
 
