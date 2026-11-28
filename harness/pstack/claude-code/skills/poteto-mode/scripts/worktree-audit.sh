@@ -11,6 +11,7 @@
 #   origin/HEAD is the remote's default branch, not necessarily the branch PRs
 #   merge into; pass -b when they differ.
 set -u
+script_dir=$(cd "$(dirname "$0")" && pwd -P) || exit 1
 
 base=""
 while [ $# -gt 0 ]; do
@@ -28,7 +29,7 @@ cd "$repo" || exit 1
 git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repo: $repo" >&2; exit 1; }
 
 # Main worktree is the first entry; everything else is a candidate.
-main_wt=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
+main_wt=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 
 if [ -z "$base" ]; then
 	for cand in "$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)" origin/main origin/master; do
@@ -72,12 +73,21 @@ fi
 # Transcripts dir: ~/.cursor/projects/<slugified-repo-path>/agent-transcripts.
 slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')
 transcripts="$HOME/.cursor/projects/$slug/agent-transcripts"
+codex_times=""
+if [ -n "${CODEX_THREAD_ID:-}${CODEX_HOME:-}" ]; then
+  reader="$script_dir/../../../docs/harness/codex-history.py"
+  if [ -f "$reader" ]; then
+    codex_times=$(mktemp)
+    trap 'rm -f "$codex_times" "$prs"' EXIT
+    python3 "$reader" --latest-worktrees . > "$codex_times" || exit 1
+  fi
+fi
 now=$(date +%s)
 
 echo "# base: $base"
 printf "SIZE\tAGE\tMERGED\tDIRTY\tREMOTE\tPR\tLAST_CHAT\tBUCKET\tWORKTREE\n"
 
-git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt; do
+git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r wt; do
 	[ "$wt" = "$main_wt" ] && continue
 
 	size=$(du -sh "$wt" 2>/dev/null | awk '{print $1}')
@@ -111,7 +121,11 @@ git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt;
 	# Most recent chat whose transcript operated in this worktree. Match path
 	# followed by "/" or a quote so glint-482 does not match glint-482-r37.
 	last="-"; last_ts=0
-	if [ -d "$transcripts" ]; then
+	if [ -n "$codex_times" ]; then
+		last_ts=$(awk -F '\t' -v wt="$wt" '$2 == wt {print $1; exit}' "$codex_times")
+		last_ts=${last_ts:-0}
+		if [ "$last_ts" -gt 0 ]; then last=$(fmt_day "$last_ts"); fi
+	elif [ -d "$transcripts" ]; then
 		f=$(rg -l -e "${wt}/" -e "${wt}\"" "$transcripts" 2>/dev/null \
 			| xargs stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
 		if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
