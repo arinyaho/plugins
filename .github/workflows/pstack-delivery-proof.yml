@@ -1,0 +1,13 @@
+name: Pstack delivery proof
+on:
+  pull_request:
+    branches: [verify/pstack-delivery-base]
+permissions:
+  contents: read
+jobs:
+  exercise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise CLI and changed artifacts
+        run: python3 validation/verify_delivery.py
