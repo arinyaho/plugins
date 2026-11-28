@@ -4,7 +4,7 @@ TL;DR: Use the installed skill files and the tools advertised in the current ses
 
 ## Installation and entry points
 
-Run these commands in a shell. Start a new Codex chat and select the pstack poteto-mode skill from the skill picker, or mention `$poteto-mode` explicitly.
+Run these commands in a shell. Start a new Codex chat and select the pstack poteto-mode skill from the skill picker, or mention `$pstack:poteto-mode` explicitly.
 
 ```sh
 codex plugin marketplace add arinyaho/plugins --ref codex/pstack-support
@@ -17,9 +17,9 @@ Resolve references from the installed SKILL.md. Its plugin root is two directori
 
 - Use the shell and rg for Cursor's Bash, Read, Grep and Glob operations. Use the available patch tool for edits.
 - For AskQuestion, use an available user-input tool or ask in chat. For the todolist, use the plan tool when available or track the playbook steps in chat.
-- For Task and generalPurpose, delegate with the session's subagent tools when available and authorized. For poteto-agent or comment-sicko, include the installed path to the corresponding agents/<name>.md role and its worker instructions. Treat its model and background frontmatter as Cursor metadata.
+- Map Task to the available spawn_agent tool. For a standalone delegate, pass fork_turns="none" when supported and include its complete brief. Inherit the session model by default. Wait for completion with the advertised wait tool and inspect the result. For poteto-agent or comment-sicko, include the installed path to the corresponding agents/<name>.md role and its worker instructions. Treat its model and background frontmatter as Cursor metadata.
 - For readonly workers, use enforced isolation when required and available. A request to avoid writing is only an instruction. If the required isolation is unavailable, report the blocked step.
-- For resume, follow up with the existing worker. Pass attachment paths explicitly, wait for worker completion and inspect its evidence. For a cloud_base_branch, use a worktree based on the requested ref when local execution meets the task. A worktree does not supply a remote cloud machine.
+- For resume, use followup_task or the available message/resume tool with the existing worker ID. Pass attachment paths explicitly, wait for worker completion and inspect its evidence. For a cloud_base_branch, use a worktree based on the requested ref when local execution meets the task. Workers share the checkout unless the session supplies isolation. Give concurrent writers disjoint paths. Use the actual session concurrency limit.
 - When delegation is unavailable, perform steps that one agent can verify. Identify any independent review or multi-model comparison that is still outstanding.
 
 ## Models and setup
@@ -27,6 +27,10 @@ Resolve references from the installed SKILL.md. Its plugin root is two directori
 Default each role to the session model and effort. Cursor provider slugs and fallback chains apply only in Cursor. Use an override only when chosen by the user and supported by the actual tool schema. Distinct roles on one model are a same-model panel.
 
 For setup-pstack, show the available choices, collect the requested roles and budget, and confirm before persisting. Use `pstack-models.md` under `$CODEX_HOME` (default `~/.codex`) for pstack's role preferences. Read it before model selection when it exists. Use role names from setup-pstack, with inherit-parent as the default. This file is read by pstack skills. Omit Cursor's .mdc frontmatter, provider migrations and Cursor-model discovery.
+
+## PR monitoring
+
+Run the installed `skills/poteto-mode/scripts/watch-pr/watch-pr` through a shell with Bun and an authenticated GitHub CLI. On first use the script installs the locked dependencies next to the installed script, so that directory must be writable. Pass the owner, repository and PR explicitly when the current checkout is different. Use the polling command for a watch and `--status-only` for a snapshot. Interpret its terminal reason before claiming merge readiness.
 
 ## Host features
 

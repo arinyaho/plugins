@@ -12,6 +12,7 @@ const OUT = join(ROOT, "harness", "pstack");
 const TREE = "claude-code";
 const ADAPTER = "docs/harness/claude-code.md";
 const GUIDE = "docs/guide";
+const SIDECAR = "policy:\n  allow_implicit_invocation: false\n";
 const MANIFESTS = ["plugin.json", ".claude-plugin/plugin.json"];
 const COMMAND = "node scripts/generate-pstack-harness-trees.mjs";
 const GITHUB = "https://github.com/cursor/plugins";
@@ -138,6 +139,9 @@ function render(tree) {
       const boundary = "\n---\n";
       const end = text.indexOf(boundary, 4);
       if (end < 0) throw new Error(`Missing frontmatter in ${path}`);
+      if (/^disable-model-invocation: true$/m.test(text.slice(0, end))) {
+        files.set(`skills/${skill}/agents/openai.yaml`, { bytes: Buffer.from(SIDECAR), executable: false });
+      }
       const split = end + boundary.length;
       files.get(path).bytes = Buffer.from(text.slice(0, split) + "\n" + line + "\n\n" + text.slice(split).trimStart());
     } else if (wrap) files.get(path).bytes = Buffer.from(text.replace(/^(# .*)\n+/m, `$1\n\n${line}\n\n`));
@@ -145,7 +149,7 @@ function render(tree) {
   files.set("LICENSE", file(join(PSTACK, "LICENSE")));
   if (isCodex) {
     const { name, version, description, author, license } = JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8"));
-    const manifest = { name, version, description, author, license, skills: "./skills/" };
+    const manifest = { name, version: `${version}+codex.1`, description, author, license, skills: "./skills/" };
     files.set(".codex-plugin/plugin.json", { bytes: Buffer.from(JSON.stringify(manifest, null, 2) + "\n"), executable: false });
   } else {
     for (const manifest of MANIFESTS) files.set(manifest, file(join(PSTACK, "plugin.json")));

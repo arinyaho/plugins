@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readFileSync, existsSync } from "fs";
+import { readdirSync, readFileSync, existsSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 import Ajv from "ajv";
@@ -141,6 +141,20 @@ for (const [pluginDir, name] of sources) {
     for (const { path, version } of versions) {
       console.error(`  ${path.slice(root.length + 1)}: ${version}`);
     }
+  }
+}
+
+// Preserve which pstack skills the host can choose without an explicit request.
+const skillRoot = resolve(root, "pstack/skills");
+for (const name of readdirSync(skillRoot)) {
+  const source = resolve(skillRoot, name, "SKILL.md");
+  if (!existsSync(source)) continue;
+  const header = readFileSync(source, "utf8").split("---", 3)[1];
+  const explicitOnly = header.split("\n").includes("disable-model-invocation: true");
+  const sidecar = resolve(root, "harness/pstack/codex/skills", name, "agents/openai.yaml");
+  const policy = existsSync(sidecar) ? readFileSync(sidecar, "utf8") : "";
+  if (explicitOnly !== /^  allow_implicit_invocation: false$/m.test(policy)) {
+    fail(`Codex invocation policy differs from the source for ${name}`);
   }
 }
 
