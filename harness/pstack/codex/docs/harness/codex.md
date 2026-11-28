@@ -11,14 +11,14 @@ codex plugin marketplace add arinyaho/plugins --ref codex/pstack-support
 codex plugin add pstack@arinyaho-pstack
 ```
 
-Resolve references from the installed SKILL.md. Its plugin root is two directories above the skill directory. For another pstack skill, read `skills/<name>/SKILL.md` under that root. Open local playbooks, scripts, guide pages and worker prompts relative to their owning file. Use the installed paths in every worker brief. Invoke external skills such as deslop only when available. Report any required check that remains outstanding.
+Resolve references from the installed SKILL.md. Its plugin root is two directories above the skill directory. For another pstack skill, read `skills/<name>/SKILL.md` under that root. Open local playbooks, scripts, guide pages and worker prompts relative to their owning file. Use the installed paths in every worker brief. For the three cursor-team-kit dependencies, read the bundled instructions in `references/cursor-team-kit/control-cli.md`, `control-ui.md` or `deslop.md` under the plugin root. Use the task's actual base ref when reviewing a diff. Report any required check that remains outstanding.
 
 ## Tools and workers
 
 - Use the shell and rg for Cursor's Bash, Read, Grep and Glob operations. Use the available patch tool for edits.
 - For AskQuestion, use an available user-input tool or ask in chat. For the todolist, use the plan tool when available or track the playbook steps in chat.
 - Map Task to the available spawn_agent tool. For a standalone delegate, pass fork_turns="none" when supported and include its complete brief. Inherit the session model by default. Wait for completion with the advertised wait tool and inspect the result. For poteto-agent or comment-sicko, include the installed path to the corresponding agents/<name>.md role and its worker instructions. Treat its model and background frontmatter as Cursor metadata.
-- For readonly workers, use enforced isolation when required and available. A request to avoid writing is only an instruction. If the required isolation is unavailable, report the blocked step.
+- For readonly workers, use enforced isolation when required and available. A request to avoid writing is only an instruction. For a read-only investigation, starting the parent CLI with `-s read-only` gives inherited workers the same restriction. If the required isolation is unavailable, report the blocked step.
 - For resume, use followup_task or the available message/resume tool with the existing worker ID. Pass attachment paths explicitly, wait for worker completion and inspect its evidence. For a cloud_base_branch, use a worktree based on the requested ref when local execution meets the task. Workers share the checkout unless the session supplies isolation. Give concurrent writers disjoint paths. Use the actual session concurrency limit.
 - When delegation is unavailable, perform steps that one agent can verify. Identify any independent review or multi-model comparison that is still outstanding.
 
@@ -31,6 +31,16 @@ For setup-pstack, show the available choices, collect the requested roles and bu
 ## PR monitoring
 
 Run the installed `skills/poteto-mode/scripts/watch-pr/watch-pr` through a shell with Bun and an authenticated GitHub CLI. On first use the script installs the locked dependencies next to the installed script, so that directory must be writable. Pass the owner, repository and PR explicitly when the current checkout is different. Use the polling command for a watch and `--status-only` for a snapshot. Interpret its terminal reason before claiming merge readiness.
+
+## Project skills and chat history
+
+Create and maintain repository skills under `.agents/skills/<name>/SKILL.md`. Map Cursor's built-in `create-skill` to the installed Codex `skill-creator`. Keep edits to user-authored skills outside the plugin cache. Verify discovery through the Codex skill catalog in that repository. A workspace-write sandbox can protect .agents and .git. For an authorized repository skill authoring run, start with the existing .agents/skills directory as an explicit writable root (Codex CLI --add-dir). This grants skill-file access independently of Git staging. If a required write is denied, preserve the complete proposed skill in a writable staging directory or a patch. Report the protected destination and distinguish staging from successful registration.
+
+For recall, reflect, automate-me and the decision log, use a workspace-scoped chat tool if available. In Codex CLI, run `python3 <plugin-root>/docs/harness/codex-history.py <absolute-workspace>` for the authorized workspace. This prints only matching top-level rollout paths after checking their session metadata. Read relevant messages from those paths. Identify the active thread by its ID, exclude it when the task asks for previous conversations, and apply the requested time window. An ephemeral or unpersisted session can have no file. The current conversation is sufficient for a same-chat summary. Empty results leave earlier history unverified. In a Codex session the worktree audit uses the latest saved session timestamp for each linked checkout. A session started elsewhere can still reference that checkout. Confirm active and pinned chats before cleanup.
+
+## Optional runtimes
+
+For the statechart skill, the installed launcher accepts Node or Bun. TLC also needs a Java runtime, the pinned tla2tools.jar and permission to bind its local Java RMI socket. When mise is unavailable, pass `JAVA` as the absolute Java binary and `TLA2TOOLS` as the absolute jar path. Render ketchup-video with a local video encoder in a writable directory and verify the resulting stream.
 
 ## Host features
 

@@ -125,9 +125,17 @@ function render(tree) {
     ...walk(join(PSTACK, "agents")),
     ...walk(join(PSTACK, GUIDE)),
     join(PSTACK, adapterPath),
+    ...(isCodex ? [join(PSTACK, "docs/harness/codex-history.py")] : []),
     join(PSTACK, "README.md"),
   ];
   const files = new Map(copies.map((path) => [relative(PSTACK, path), file(path)]));
+  if (isCodex) {
+    const teamKit = join(ROOT, "cursor-team-kit");
+    for (const name of ["control-cli", "control-ui", "deslop"]) {
+      files.set(`references/cursor-team-kit/${name}.md`, file(join(teamKit, "skills", name, "SKILL.md")));
+    }
+    files.set("references/cursor-team-kit/LICENSE", file(join(teamKit, "LICENSE")));
+  }
   const line = isCodex
     ? `In Codex, read [the Codex adapter](../../${adapterPath}) before following this skill.`
     : `In Claude Code, read [the Claude Code adapter](../../${ADAPTER}) once per session before you follow this skill. ` +
@@ -149,7 +157,7 @@ function render(tree) {
   files.set("LICENSE", file(join(PSTACK, "LICENSE")));
   if (isCodex) {
     const { name, version, description, author, license } = JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8"));
-    const manifest = { name, version: `${version}+codex.1`, description, author, license, skills: "./skills/" };
+    const manifest = { name, version: `${version}+codex.2`, description, author, license, skills: "./skills/" };
     files.set(".codex-plugin/plugin.json", { bytes: Buffer.from(JSON.stringify(manifest, null, 2) + "\n"), executable: false });
   } else {
     for (const manifest of MANIFESTS) files.set(manifest, file(join(PSTACK, "plugin.json")));
@@ -162,7 +170,7 @@ function render(tree) {
       const kind = statSync(join(PSTACK, target)).isDirectory() ? "tree" : "blob";
       return `](${GITHUB}/${kind}/main/pstack/${target}${href.slice(href.search(/[#?]|$/))})`;
     });
-    entry.bytes = Buffer.from(text);
+    entry.bytes = Buffer.from(isCodex ? text.replaceAll(".cursor/skills/", ".agents/skills/") : text);
   }
   return files;
 }
