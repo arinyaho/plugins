@@ -1,6 +1,21 @@
 # pstack skill verification in Codex
 
-TL;DR: All 59 registered skills were explicitly invoked on Codex CLI 0.171.0. Each initial session read the named installed SKILL.md and completed a turn. One fixture per skill exercised its intended behavior. Different-vendor panels, hosted delivery, and a live Cursor webhook have narrower support than local execution.
+TL;DR: Codex CLI 0.171.0 invoked all 59 registered skills in the original fixture suite. Version 0.15.48+codex.4 adds a Claude CLI review path and a local button-to-Codex runner. Four delivery skills opened fork PRs with verified hosted checks.
+
+## Retests of the original eight incomplete workflows
+
+| Skill | Observed result on the fork | Boundary |
+| --- | --- | --- |
+| arena | Two Codex workers drafted operator help. Claude CLI returned a claude-opus-5-5 judgment favoring candidate A by 7–6. The coordinator checked it locally and synthesized the wording. | Requires an authenticated external reviewer and authorization for the material sent. |
+| show-me-your-work | The reviewer identified as claude-opus-5-5 returned PASS on the evidence packet. The coordinator audited the log against the local contract and all five CLI results. | Claude reviewed the supplied excerpts with tools disabled. |
+| figure-it-out | The sandboxed Claude call returned OAuth 401. The authorized host ran the same brief with claude-sonnet-5-5 and received a substantive review of the migration plan and prototype. | The verdict covers compatibility evidence in the synthetic case, not release readiness. |
+| automate-me | Codex revised the draft after the operator reported that its numeric question lacked context. The revised fixture-only skill explains the purpose of the checks and was published for review. [PR](https://github.com/arinyaho/plugins/pull/4) · [CI](https://github.com/arinyaho/plugins/actions/runs/46134513929) | Feedback was incorporated. No personal preference or approval was inferred. |
+| correct | The public CLI regression replayed against two bad historical revisions. The same test passed locally and in Actions at the PR head. [PR](https://github.com/arinyaho/plugins/pull/2) · [CI](https://github.com/arinyaho/plugins/actions/runs/46134380882) | The fixture reproduces a repeated software bug. |
+| maintain-verification-skill | A worker reviewed the feature, the coordinator exercised the live CLI, and the PR changed only the feature map. CI ran the documented example with input 12 and observed 10. [PR](https://github.com/arinyaho/plugins/pull/3) · [CI](https://github.com/arinyaho/plugins/actions/runs/46134499609) | The initial CI harness exited 5 on an empty test suite. A real public CLI smoke test was added to the verification base. |
+| poteto-mode | The regression-only head failed in Actions for inputs 10 and 11. After the separate fix commit, the identical test passed at the final head. [PR](https://github.com/arinyaho/plugins/pull/1) · [Failing test](https://github.com/arinyaho/plugins/actions/runs/46134359825) · [Passing test](https://github.com/arinyaho/plugins/actions/runs/46134493720) | The test PRs target the fork's disposable verification base. Publication and CI are verified. Merge and release are separate actions. |
+| make-bot-ui | A real Chrome click ran a fresh read-only Codex process and displayed the number 8147 from the workspace file. The handler returned 403 for a different origin. | The new local transport supports operator-defined buttons. Shared network access, Cursor webhook credentials and durable jobs are outside the implementation. |
+
+## Original suite
 
 The initial run used 0.15.48+codex.1 from this fork against upstream b7b93c36. Affected paths were retested after repairs. The suite used disposable Git repositories with a Python CLI, a TypeScript function and a documented inclusive 0–10 range. Relevant cases included an endpoint regression, an earlier Codex chat, or a stale project skill. The tests allowed local workers and excluded external publication. The three internal Benny automation skills and the full set of poteto-mode playbooks were outside the suite.
 

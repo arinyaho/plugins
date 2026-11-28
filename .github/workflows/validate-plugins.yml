@@ -35,7 +35,7 @@ jobs:
       - name: Check generated pstack harness trees
         run: node scripts/generate-pstack-harness-trees.mjs --check
 
-      - name: Test scoped Codex history discovery
+      - name: Test Codex runtime helpers
         run: python3 -m unittest discover -s scripts/tests
 
       - name: Test pstack skill scripts

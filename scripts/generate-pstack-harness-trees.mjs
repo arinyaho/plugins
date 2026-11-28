@@ -130,6 +130,9 @@ function render(tree) {
   ];
   const files = new Map(copies.map((path) => [relative(PSTACK, path), file(path)]));
   if (isCodex) {
+    const codexSources = join(ROOT, "scripts", "pstack-codex");
+    files.set("skills/make-bot-ui/SKILL.md", file(join(codexSources, "make-bot-ui.md")));
+    files.set("skills/make-bot-ui/scripts/serve.py", file(join(codexSources, "serve.py")));
     const teamKit = join(ROOT, "cursor-team-kit");
     for (const name of ["control-cli", "control-ui", "deslop"]) {
       files.set(`references/cursor-team-kit/${name}.md`, file(join(teamKit, "skills", name, "SKILL.md")));
@@ -157,7 +160,7 @@ function render(tree) {
   files.set("LICENSE", file(join(PSTACK, "LICENSE")));
   if (isCodex) {
     const { name, version, description, author, license } = JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8"));
-    const manifest = { name, version: `${version}+codex.3`, description, author, license, skills: "./skills/" };
+    const manifest = { name, version: `${version}+codex.4`, description, author, license, skills: "./skills/" };
     files.set(".codex-plugin/plugin.json", { bytes: Buffer.from(JSON.stringify(manifest, null, 2) + "\n"), executable: false });
   } else {
     for (const manifest of MANIFESTS) files.set(manifest, file(join(PSTACK, "plugin.json")));
